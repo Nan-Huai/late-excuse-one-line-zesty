@@ -1,0 +1,1 @@
+{"description":"One late excuse: the group chat moved the venue three times, and I attended all three.","engines":{"node":">=22.18"},"license":"MIT","name":"funniest-late-excuse-one-line","private":true,"scripts":{"start":"node main.ts"},"type":"module","version":"1.0.0"}
