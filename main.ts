@@ -64,6 +64,37 @@ function assertEntryLine(text: string): void {
   console.log(`assertEntryLine ok: ${chars} characters, ${words} words`);
 }
 
+function auditEntryShape(text: string): string {
+  // Second pair of eyes, written for this repair pass: the gate counts
+  // characters, but a late excuse also has to land in one reading.
+  // These checks mirror how a judge skims the line, not the rulebook.
+  const findings: string[] = [];
+  const clauses = text.split(/[,;:]/).map((part) => part.trim());
+  if (clauses.length < 2) {
+    findings.push("no pause before the punchline");
+  }
+  const longestClause = Math.max(...clauses.map((part) => part.length));
+  if (longestClause > 70) {
+    findings.push(`longest clause runs ${longestClause} characters`);
+  }
+  const apologyOpens = /^sorry\b/i.test(text);
+  if (!apologyOpens) {
+    findings.push("does not open with the apology");
+  }
+  const blameCount = (text.match(/\byou\b/gi) ?? []).length;
+  if (blameCount > 0) {
+    findings.push(`blames the listener ${blameCount} time(s)`);
+  }
+  const digitCount = (text.match(/\d/g) ?? []).length;
+  if (digitCount > 0) {
+    findings.push("spells a number as digits instead of words");
+  }
+  if (findings.length > 0) {
+    throw new Error(`auditEntryShape: ${findings.join("; ")}`);
+  }
+  return `auditEntryShape ok: ${clauses.length} clauses, longest ${longestClause} characters`;
+}
+
 function resolveOutputDir(): string {
   const preferred = process.env.MAKEFUN_OUTPUT_DIR;
   if (preferred) {
@@ -84,6 +115,7 @@ function resolveOutputDir(): string {
 // cheaper than a disqualified entry.txt at the gate.
 const { chars, words } = validate(entry);
 assertEntryLine(entry);
+console.log(auditEntryShape(entry));
 // The excuse only works spoken in one breath, so refuse anything that
 // would need a second sentence to explain itself.
 if (words > 30) {
